@@ -26,7 +26,7 @@
       ws.push(w);
     }
     const groups = [];
-    for (let round = 0; round < 5 && ws.length >= 4; round++) {
+    for (let round = 0; round < 2 && ws.length >= 5; round++) {
       let best = null;
       for (let i = 0; i < ws.length; i++) for (let j = 0; j < ws.length; j++) {
         const A = ws[i], B = ws[j], dn = B.n - A.n;
@@ -45,7 +45,7 @@
           if (seen.has(W.n)) continue;
           seen.add(W.n); inl.push(W);
         }
-        if (inl.length >= 4 && (!best || inl.length > best.inl.length || (inl.length === best.inl.length && dn > best.dn)))
+        if (inl.length >= 5 && inl.length / (Math.max(...inl.map(w => w.n)) - Math.min(...inl.map(w => w.n)) + 1) >= 0.5 && (!best || inl.length > best.inl.length || (inl.length === best.inl.length && dn > best.dn)))
           best = { inl, dx, dy, dn };
       }
       if (!best) break;

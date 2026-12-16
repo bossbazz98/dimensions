@@ -19,6 +19,7 @@
 html{-webkit-text-size-adjust:100%}
 button,.btn,select,input,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Prompt,system-ui,sans-serif;overflow-x:clip}
 header{background:var(--kraft);color:#1d140b;padding:18px 16px 16px}
 header h1{margin:0;font-size:30px;line-height:1.1;font-weight:700}
@@ -71,18 +72,37 @@ ol{padding-left:20px;margin:6px 0}
 .chk{display:inline-flex;gap:6px;align-items:center}.chk input{width:22px;height:22px}
 #inapp{display:none;background:#fff3cd;color:#1d140b;border:1px solid #e0b000;border-radius:12px;padding:12px;font-size:15px}
 #inapp a{display:flex;margin-top:8px;text-decoration:none}
+h3.sub{margin:16px 0 6px;font-size:16px;font-weight:600}
+.flat .m-h{display:none}.flat .modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+#arUI{position:fixed;inset:0;z-index:50;color:#fff;font:16px/1.4 Prompt,system-ui,sans-serif}
+#arUI[hidden]{display:none}
+#arCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.arTop{position:absolute;top:0;left:0;right:0;padding:14px 12px 28px;background:linear-gradient(#000c,#0000)}
+#arHint{font-weight:600;font-size:17px;text-shadow:0 1px 3px #000}
+.arModes{display:flex;gap:6px;margin-top:8px}
+.arModes button{flex:1;min-height:50px;flex-direction:column;gap:0;line-height:1.15;background:#000a;color:#fff;border:2px solid #fff6;font-size:15px}
+.arModes button b{font-size:14px}
+.arModes button.on{border-color:#fff;background:#000d}
+.arBot{position:absolute;bottom:0;left:0;right:0;padding:26px 12px max(16px,env(safe-area-inset-bottom));display:flex;gap:8px;background:linear-gradient(#0000,#000c)}
+.arBot button{min-height:60px;background:#000a;color:#fff;border:2px solid #fff6}
+#arAdd{flex:1;font-size:20px;background:var(--acc);border-color:var(--acc);font-weight:600}
 </style>
 </head>
 <body>
 <header>
   <h1>วัดไดเมนชั่นจากรูป</h1>
-  <p>วางตลับเมตรแนบกล่อง ถ่ายรูป ระบบอ่านเลข cm ให้เอง แล้วแตะขอบกล่องเพื่อวัด</p>
+  <p>วัดกล่องหรือซองด้วยกล้อง AR หรือถ่ายรูปคู่กับกระดาษ A4 บัตร หรือตลับเมตร</p>
 </header>
 <main>
 <div id="inapp">แอปที่เปิดลิงก์นี้อยู่ (เช่น LINE หรือ Facebook) อาจเปิดกล้องหรือปุ่มบางปุ่มไม่ได้ แนะนำให้เปิดใน Chrome
   <a id="openChrome" class="btn pri" href="#">เปิดใน Chrome</a></div>
 <section>
-  <h2>1. ถ่ายรูปกล่องพร้อมตลับเมตร</h2>
+  <h2>1. วัดขนาด</h2>
+  <div id="arBox">
+    <button id="arStart" class="pri" style="width:100%;min-height:58px;font-size:18px" hidden>📐 วัดด้วยกล้อง AR (ไม่ต้องมีตลับเมตร)</button>
+    <p id="arNote" class="small" style="margin:6px 0 0">กำลังตรวจว่ามือถือรองรับการวัดแบบ AR ไหม…</p>
+  </div>
+  <h3 class="sub">หรือวัดจากรูป <span class="small">(ต้องมีตลับเมตร บัตร หรือกระดาษ A4 อยู่ในรูป)</span></h3>
   <div class="row">
     <label class="btn pri big">ถ่ายรูป<input id="fCam" type="file" accept="image/*" capture="environment"></label>
     <label class="btn big">อัดวิดีโอ<input id="fVidCam" type="file" accept="video/*" capture="environment"></label>
@@ -103,13 +123,11 @@ ol{padding-left:20px;margin:6px 0}
   <div id="ocrS"><span id="ocrT"></span><div id="ocrBar"><i></i></div></div>
   <div id="tools" style="display:none">
     <div class="row" style="margin-top:10px">
-      <span class="small">อ้างอิงที่แตะเอง</span>
+      <span class="small">ของอ้างอิงในรูป</span>
       <select id="ref" aria-label="ชนิดอ้างอิง">
+        <option value="a4">กระดาษ A4 (แตะ 4 มุม) แม่นสุดสำหรับซอง/ของแบน</option>
+        <option value="card">บัตรเครดิต/บัตรประชาชน (แตะ 4 มุม)</option>
         <option value="tape">ตลับเมตร/ไม้บรรทัด (แตะเลข 2 จุด)</option>
-        <option value="8.56">บัตรเครดิต/บัตรประชาชน ด้านยาว 8.56 cm</option>
-        <option value="5.4">บัตรเครดิต/บัตรประชาชน ด้านสั้น 5.4 cm</option>
-        <option value="29.7">กระดาษ A4 ด้านยาว 29.7 cm</option>
-        <option value="21">กระดาษ A4 ด้านสั้น 21 cm</option>
       </select>
     </div>
     <div class="modes">
@@ -121,7 +139,7 @@ ol{padding-left:20px;margin:6px 0}
     <p id="hint"></p>
     <div id="refs"></div>
     <div class="row" style="margin-top:8px"><button id="clr">ล้างจุดในรูปนี้</button><button id="reocr">อ่านเลขในภาพอีกครั้ง</button></div>
-    <p class="small" style="margin:6px 0 0">ลากจุดเพื่อปรับให้ตรงขอบ แต่ละด้านจะใช้ตลับเมตรเส้นที่อยู่ใกล้และขนานกับด้านนั้นที่สุด</p>
+    <p class="small" style="margin:6px 0 0">ลากจุดเพื่อปรับให้ตรงขอบ (ลากได้เฉพาะจุดของปุ่มที่เลือกอยู่) ถ้าใช้ A4 หรือบัตร ระบบแก้ภาพเอียงให้เอง แต่ของต้องวางราบบนพื้นเดียวกับ A4/บัตร</p>
   </div>
 </section>
 
@@ -130,12 +148,15 @@ ol{padding-left:20px;margin:6px 0}
   <div class="dims">
     <label>กว้าง<input id="W" class="num" type="text" inputmode="decimal" autocomplete="off" pattern="[0-9]*[.,]?[0-9]*"></label>
     <label>ยาว<input id="L" class="num" type="text" inputmode="decimal" autocomplete="off" pattern="[0-9]*[.,]?[0-9]*"></label>
-    <label>สูง<input id="H" class="num" type="text" inputmode="decimal" autocomplete="off" pattern="[0-9]*[.,]?[0-9]*"></label>
+    <label id="hLab"><span id="hName">สูง</span><input id="H" class="num" type="text" inputmode="decimal" autocomplete="off" pattern="[0-9]*[.,]?[0-9]*"></label>
   </div>
   <div class="row" style="margin-top:10px">
     <span class="small">หารด้วย</span>
     <select id="div" aria-label="ตัวหาร"><option>6000</option><option>5000</option><option>4000</option></select>
     <label class="chk small"><input id="ceil" type="checkbox" checked> ปัดขึ้นเป็น cm เต็ม</label>
+  </div>
+  <div class="row" style="margin-top:6px">
+    <label class="chk small"><input id="flat" type="checkbox"> ของแบน เช่น ซองเอกสาร (ไม่ต้องวัดสูง ใช้ความหนาแทน)</label>
   </div>
   <div id="out">
     <div class="small">น้ำหนักไดเมนชั่นโดยประมาณ</div>
@@ -149,13 +170,12 @@ ol{padding-left:20px;margin:6px 0}
   <details>
     <summary>วิธีถ่ายให้แม่น และข้อจำกัด</summary>
     <ol>
-      <li>ดึงตลับเมตรแนบไปตามขอบกล่องด้านที่จะวัด ให้ตัวเลข cm หันเข้ากล้องและเห็นชัดอย่างน้อย 4 ตัว</li>
-      <li>ถ่ายตรงๆ ตั้งฉากกับด้านนั้น มีแสงพอ ไม่เบลอ ยิ่งตัวเลขใหญ่ชัด ระบบยิ่งอ่านได้</li>
-      <li>ระบบอ่านเลขให้เองแล้วตั้งสเกล จากนั้นแตะ 2 จุดที่ปลายขอบกล่องแต่ละด้าน</li>
-      <li>ถ้าระบบอ่านไม่เจอหรืออ่านผิด กด "อ้างอิง" แล้วแตะที่ขีดเลข 2 จุดบนตลับ พิมพ์เลขที่จุดนั้น หรือแก้เลขในกล่องอ้างอิงได้เลย</li>
-      <li>ถ่ายด้านบนวัดกว้างกับยาว แล้วถ่ายด้านข้างวัดสูง ค่าที่วัดแล้วไม่หาย</li>
+      <li><b>แม่นสุด: วัดด้วยกล้อง AR</b> (Android + Chrome) ไม่ต้องมีอะไรในภาพ ส่องพื้นหรือโต๊ะจนเห็นวงกลม แล้วเล็งมุมของขอบทีละจุด กด "วางจุด" ความสูงให้วางจุดแรกที่มุมล่างบนพื้น แล้วยกมือถือเล็งมุมบน ถือห่างจากของราว 30–100 cm คลาดเคลื่อนราว 0.5–2 cm</li>
+      <li><b>ซองหรือของแบน วัดจากรูป:</b> วางกระดาษ A4 หรือบัตรราบบนโต๊ะข้างซอง ถ่ายให้เห็นครบ เลือก A4/บัตร แล้วแตะ 4 มุม ระบบแก้ภาพเอียงให้ แล้วแตะมุมซอง คลาดเคลื่อนราว 1–2% ติ๊ก "ของแบน" เพื่อไม่ต้องวัดสูง</li>
+      <li><b>กล่อง วัดจากรูป:</b> ดึงตลับเมตรแนบขอบที่จะวัด ให้เห็นเลข cm อย่างน้อย 5 ตัว ระบบอ่านเลขให้เอง หรือแตะเลข 2 จุดแล้วพิมพ์เลขเอง ถ่ายด้านบนวัดกว้างกับยาว ถ่ายด้านข้างวัดสูง</li>
+      <li>แตะ 2 จุดต่อ 1 ด้าน ลากจุดได้เฉพาะของปุ่มที่เลือกอยู่ แตะใหม่จะแทนที่ของเดิม เส้นจึงไม่ซ้อนกัน</li>
     </ol>
-    <p class="small">การอ่านเลขทำในเครื่องของคุณ ครั้งแรกต้องโหลดข้อมูลประมาณ 12 MB และใช้เวลาราว 5–20 วินาทีต่อภาพ อ่านได้ดีเมื่อตัวเลขชัดและตั้งตรงหรือตะแคง 90° ถ้าตลับเมตรวางเอียงมากหรือภาพเบลอ อาจอ่านไม่ได้ ให้แตะเองแทน ด้วยตลับเมตรแนบขอบ ความคลาดเคลื่อนมักไม่เกิน 1–3% ส่วนบัตรหรือ A4 ราว 3–5% ควรตรวจตัวเลขก่อนใช้ทุกครั้ง</p>
+    <p class="small">ถ้าไม่มี AR และไม่มีของที่รู้ขนาดในรูปเลย ระบบจะคำนวณขนาดจริงจากรูปเดียวไม่ได้ (รูปไม่บอกว่าของอยู่ใกล้หรือไกล) จึงต้องมีอย่างใดอย่างหนึ่ง การอ่านเลขทำในเครื่องของคุณ ครั้งแรกโหลดราว 12 MB ควรตรวจตัวเลขก่อนใช้ทุกครั้ง</p>
   </details>
 </section>
 </main>
@@ -166,7 +186,10 @@ const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),lp=$('loupe'),lx=lp.getContext('2d');
 const COL={r:'#e0b000',w:'#ff5a1f',l:'#1e88e5',h:'#2e9d4e'};
 const NAME={w:'ความกว้างกล่อง',l:'ความยาวกล่อง',h:'ความสูงกล่อง'};
-const EDGES=['w','l','h'];
+const ALL=['w','l','h'];
+const REFDEF={a4:{name:'กระดาษ A4',L:29.7,S:21},card:{name:'บัตร',L:8.56,S:5.4}};
+const isFlat=()=>$('flat').checked;
+const E=()=>isFlat()?['w','l']:ALL;
 let img=null,refs=[],pts={w:[],l:[],h:[]},mode='r',drag=null,ocrRun=0;
 (()=>{const ua=navigator.userAgent||'';
   if(!/\bLine\/|FBAN|FBAV|FB_IAB|Instagram|Messenger|TikTok|musical_ly|; wv\)|MicroMessenger/i.test(ua))return;
@@ -182,18 +205,44 @@ const dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
 const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
 const fmt=n=>(Math.round(n*10)/10).toString();
 const num=s=>parseFloat(String(s??'').replace(',','.').replace(/[^0-9.\-]/g,''));
-function refCm(r){return r.kind==='fixed'?r.cm:Math.abs((num(r.vb)||0)-(num(r.va)||0))}
-function refOk(r){return r.p.length===2&&refCm(r)>0&&dist(r.p[0],r.p[1])>2}
-function scaleFor(p){
-  // cm per px from the reference closest to (and most parallel with) this edge
-  const ok=refs.filter(refOk);if(!ok.length)return 0;
+function refCm(r){return Math.abs((num(r.vb)||0)-(num(r.va)||0))}
+/* perspective (homography) for 4-corner references: maps image px -> cm on the reference's plane */
+function solve(A,b){const n=b.length,M=A.map((r,i)=>[...r,b[i]]);
+  for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;
+    if(Math.abs(M[p][c])<1e-12)return null;[M[c],M[p]]=[M[p],M[c]];
+    for(let r=0;r<n;r++)if(r!==c){const f=M[r][c]/M[c][c];for(let k=c;k<=n;k++)M[r][k]-=f*M[c][k]}}
+  return M.map((r,i)=>r[n]/r[i])}
+function homog(s,d){const A=[],b=[];for(let i=0;i<4;i++){const x=s[i].x,y=s[i].y,u=d[i].x,v=d[i].y;
+  A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}
+  const h=solve(A,b);return h?[...h,1]:null}
+function hApply(H,p){const w=H[6]*p.x+H[7]*p.y+H[8];return{x:(H[0]*p.x+H[1]*p.y+H[2])/w,y:(H[3]*p.x+H[4]*p.y+H[5])/w}}
+function orderQuad(p){const c={x:p.reduce((s,q)=>s+q.x,0)/p.length,y:p.reduce((s,q)=>s+q.y,0)/p.length};
+  return [...p].sort((a,b)=>Math.atan2(a.y-c.y,a.x-c.x)-Math.atan2(b.y-c.y,b.x-c.x))}
+function quadH(r){const q=orderQuad(r.p),s01=dist(q[0],q[1])+dist(q[2],q[3]),s12=dist(q[1],q[2])+dist(q[3],q[0]);
+  const [a,b]=s01>=s12?[r.L,r.S]:[r.S,r.L];return homog(q,[{x:0,y:0},{x:a,y:0},{x:a,y:b},{x:0,y:b}])}
+function quadArea(p){const q=orderQuad(p);let s=0;for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4];s+=a.x*b.y-b.x*a.y}return Math.abs(s)/2}
+function refOk(r){if(r.kind==='quad')return r.p.length===4&&quadArea(r.p)>200&&!!quadH(r);
+  return r.p.length===2&&refCm(r)>0&&dist(r.p[0],r.p[1])>2}
+function refMid(r){return r.p.length===4?{x:r.p.reduce((s,q)=>s+q.x,0)/4,y:r.p.reduce((s,q)=>s+q.y,0)/4}:mid(r.p[0],r.p[1])}
+function bestRef(p){
+  // the reference closest to (and, for tapes, most parallel with) this edge
+  const ok=refs.filter(refOk);if(!ok.length)return null;
   const m=mid(p[0],p[1]),L=dist(p[0],p[1])||1,ex=(p[1].x-p[0].x)/L,ey=(p[1].y-p[0].y)/L;
   let best=null,bs=Infinity;
-  for(const r of ok){const d=dist(r.p[0],r.p[1]),rx=(r.p[1].x-r.p[0].x)/d,ry=(r.p[1].y-r.p[0].y)/d,
-    s=dist(m,mid(r.p[0],r.p[1]))*(1+2*(1-Math.abs(ex*rx+ey*ry)));if(s<bs){bs=s;best=r}}
-  return refCm(best)/dist(best.p[0],best.p[1]);
+  for(const r of ok){let par=1;
+    if(r.kind!=='quad'){const d=dist(r.p[0],r.p[1]);par=Math.abs(ex*(r.p[1].x-r.p[0].x)/d+ey*(r.p[1].y-r.p[0].y)/d)}
+    const s=dist(m,refMid(r))*(1+2*(1-par))*(r.kind==='quad'?0.7:1);if(s<bs){bs=s;best=r}}
+  return best;
 }
-function edgeCm(k){const p=pts[k];if(p.length<2)return 0;const s=scaleFor(p);return s?dist(p[0],p[1])*s:0}
+function edgeCm(k){const p=pts[k];if(p.length<2)return 0;const r=bestRef(p);if(!r)return 0;
+  if(r.kind==='quad'){const H=quadH(r);if(!H)return 0;
+    if(k!=='h')return dist(hApply(H,p[0]),hApply(H,p[1]));
+    // height is not on the reference plane: use the local scale at the lower end (approximate)
+    const lo=p[0].y>p[1].y?p[0]:p[1],d=6,a=hApply(H,lo);
+    const s=(dist(a,hApply(H,{x:lo.x+d,y:lo.y}))+dist(a,hApply(H,{x:lo.x,y:lo.y+d})))/2/d;
+    return dist(p[0],p[1])*s}
+  return dist(p[0],p[1])*refCm(r)/dist(r.p[0],r.p[1]);
+}
 
 function loadImage(src){
   const im=new Image();
@@ -238,20 +287,25 @@ $('useFrame').addEventListener('click',async()=>{
 function setMode(m){mode=m;document.querySelectorAll('.modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));hint()}
 function hint(){
   let t;
-  if(mode==='r')t=$('ref').value==='tape'?'แตะ 2 จุดที่ขีดตัวเลขบนตลับเมตร (ห่างกันยิ่งมากยิ่งแม่น) แล้วพิมพ์เลขที่จุดนั้นด้านล่าง':'แตะ 2 จุดที่ปลายขอบบัตร/กระดาษ';
+  if(mode==='r'){const v=$('ref').value,cur=refs.find(r=>r.kind==='quad'&&r.p.length<4);
+    t=v==='tape'?'แตะ 2 จุดที่ขีดตัวเลขบนตลับเมตร (ห่างกันยิ่งมากยิ่งแม่น) แล้วพิมพ์เลขที่จุดนั้นด้านล่าง':
+    `แตะ 4 มุมของ${REFDEF[v].name} (แตะแล้ว ${cur?cur.p.length:0}/4) วาง${REFDEF[v].name}ราบบนพื้นเดียวกับของที่วัด`}
   else if(!refs.some(refOk))t='ยังไม่มีอ้างอิง: กด "อ้างอิง" แล้วแตะตลับเมตรหรือบัตรก่อน';
   else t=`แตะ 2 จุดที่ปลายทั้งสองข้างของ${NAME[mode]}`;
   $('hint').textContent=t;
 }
 document.querySelectorAll('.modes button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
-$('ref').addEventListener('change',()=>{setMode('r')});
+$('ref').addEventListener('change',()=>{refs=refs.filter(r=>r.kind==='auto'||refOk(r));renderRefs();setMode('r');draw()});
+function applyFlat(){const f=isFlat();$('tools').classList.toggle('flat',f);$('hName').textContent=f?'หนา':'สูง';
+  if(f){pts.h=[];if(!$('H').value)$('H').value='1';if(mode==='h')setMode('w')}recalc()}
+$('flat').addEventListener('change',applyFlat);
 $('clr').addEventListener('click',()=>{refs=[];pts={w:[],l:[],h:[]};setMode('r');renderRefs();recalc()});
 $('reocr').addEventListener('click',()=>{if(img){refs=refs.filter(r=>r.kind!=='auto');renderRefs();runOcr()}});
 
 function renderRefs(){
   $('refs').innerHTML=refs.map((r,i)=>{
-    const lab=r.kind==='auto'?'อ่านอัตโนมัติ':r.kind==='tape'?'ตลับเมตร':'อ้างอิง';
-    const body=r.kind==='fixed'?`<span>${r.cm} cm</span>`:
+    const lab=r.kind==='auto'?'อ่านอัตโนมัติ':r.kind==='tape'?'ตลับเมตร':r.name;
+    const body=r.kind==='quad'?`<span>${r.L}×${r.S} cm ${r.p.length<4?`(แตะมุมแล้ว ${r.p.length}/4)`:'✓'}</span>`:
       `<span>เลข</span><input class="num" type="text" inputmode="decimal" autocomplete="off" data-i="${i}" data-f="va" value="${r.va??''}" aria-label="เลขที่จุดแรก"><span>ถึง</span><input class="num" type="text" inputmode="decimal" autocomplete="off" data-i="${i}" data-f="vb" value="${r.vb??''}" aria-label="เลขที่จุดที่สอง"><span>cm</span>`;
     return `<div class="ref"><b>${lab} ${i+1}</b>${body}<button data-del="${i}">ลบ</button></div>`}).join('');
 }
@@ -263,16 +317,19 @@ function label(txt,m,u){cx.font=`600 ${18*u}px Prompt,sans-serif`;const tw=cx.me
 function line(p,col,u,dash){cx.strokeStyle=col;cx.lineWidth=4*u;cx.setLineDash(dash?[10*u,6*u]:[]);
   if(p.length===2){cx.beginPath();cx.moveTo(p[0].x,p[0].y);cx.lineTo(p[1].x,p[1].y);cx.stroke()}cx.setLineDash([]);
   for(const q of p){cx.beginPath();cx.arc(q.x,q.y,9*u,0,7);cx.fillStyle=col;cx.fill();cx.lineWidth=2.5*u;cx.strokeStyle='#fff';cx.stroke()}}
+function quad(p,u){const q=p.length===4?orderQuad(p):p;cx.strokeStyle=COL.r;cx.lineWidth=3*u;cx.setLineDash([10*u,6*u]);
+  if(q.length>1){cx.beginPath();q.forEach((a,i)=>i?cx.lineTo(a.x,a.y):cx.moveTo(a.x,a.y));if(q.length===4){cx.closePath();cx.fillStyle='#e0b00033';cx.fill()}cx.stroke()}
+  cx.setLineDash([]);for(const a of q){cx.beginPath();cx.arc(a.x,a.y,9*u,0,7);cx.fillStyle=COL.r;cx.fill();cx.lineWidth=2.5*u;cx.strokeStyle='#fff';cx.stroke()}}
 function draw(){
   if(!img)return;
   cx.drawImage(img,0,0,cv.width,cv.height);
   const u=cv.width/cv.getBoundingClientRect().width||1;
   refs.forEach((r,i)=>{
-    if(r.marks){cx.strokeStyle='#e0b000';cx.lineWidth=2*u;for(const q of r.marks){cx.beginPath();cx.arc(q.x,q.y,14*u,0,7);cx.stroke()}}
+    if(r.kind==='quad'){quad(r.p,u);if(r.p.length===4)label(r.name,refMid(r),u);return}
     line(r.p,COL.r,u,true);
-    if(r.p.length===2)label(r.kind==='fixed'?`${r.cm} cm`:`${r.va??'?'}→${r.vb??'?'} = ${fmt(refCm(r))} cm`,mid(r.p[0],r.p[1]),u);
+    if(r.p.length===2)label(`${r.va??'?'}→${r.vb??'?'} = ${fmt(refCm(r))} cm`,mid(r.p[0],r.p[1]),u);
   });
-  for(const k of EDGES){const p=pts[k];if(!p.length)continue;line(p,COL[k],u);const c=edgeCm(k);if(c)label(fmt(c)+' cm',mid(p[0],p[1]),u)}
+  for(const k of E()){const p=pts[k];if(!p.length)continue;line(p,COL[k],u);const c=edgeCm(k);if(c)label(fmt(c)+' cm',mid(p[0],p[1]),u)}
 }
 function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}}
 function loupe(p,e){
@@ -282,16 +339,19 @@ function loupe(p,e){
   lp.style.display='block';
   const left=(e.clientX-r.left)<r.width/2;lp.style.left=left?'auto':'8px';lp.style.right=left?'8px':'auto';
 }
-function allPts(){const a=[];refs.forEach(r=>r.p.forEach((q,i)=>a.push({arr:r.p,i})));EDGES.forEach(k=>pts[k].forEach((q,i)=>a.push({arr:pts[k],i})));return a}
+// only the points of the current step can be dragged, so a new edge can start on a corner another edge already uses
+function allPts(){const a=[];if(mode==='r')refs.forEach(r=>r.p.forEach((q,i)=>a.push({arr:r.p,i})));else pts[mode].forEach((q,i)=>a.push({arr:pts[mode],i}));return a}
 cv.addEventListener('pointerdown',e=>{
   if(!img)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  const p=pos(e),hit=30*cv.width/cv.getBoundingClientRect().width;
+  const p=pos(e),hit=22*cv.width/cv.getBoundingClientRect().width;
   drag=allPts().find(o=>dist(o.arr[o.i],p)<hit)||null;
   if(!drag){
     if(mode==='r'){
-      let r=refs[refs.length-1];
-      if(!r||r.p.length>=2||r.kind==='auto'){const t=$('ref').value;
-        r=t==='tape'?{kind:'tape',p:[],va:'',vb:''}:{kind:'fixed',cm:parseFloat(t),p:[]};refs.push(r)}
+      // one manual reference at a time: a new one replaces the old, so lines never pile up
+      const t=$('ref').value,need=t==='tape'?2:4;
+      let r=refs.find(x=>x.kind!=='auto'&&x.p.length<need);
+      if(!r){refs=refs.filter(x=>x.kind==='auto');
+        r=t==='tape'?{kind:'tape',p:[],va:'',vb:''}:{kind:'quad',name:REFDEF[t].name,L:REFDEF[t].L,S:REFDEF[t].S,p:[]};refs.push(r)}
       r.p.push(p);drag={arr:r.p,i:r.p.length-1,newRef:r};
     } else {if(pts[mode].length>=2)pts[mode]=[];pts[mode].push(p);drag={arr:pts[mode],i:pts[mode].length-1}}
   }
@@ -300,19 +360,20 @@ cv.addEventListener('pointerdown',e=>{
 cv.addEventListener('pointermove',e=>{if(!drag)return;const p=pos(e);drag.arr[drag.i]=p;draw();loupe(p,e)});
 function up(){
   if(!drag)return;const d=drag;drag=null;lp.style.display='none';
-  if(d.newRef&&d.newRef.p.length===2){renderRefs();
+  if(d.newRef&&d.newRef.kind==='quad'&&d.newRef.p.length<4)renderRefs();
+  else if(d.newRef&&d.newRef.p.length>=2){renderRefs();
     if(d.newRef.kind==='tape'){const ins=$('refs').querySelectorAll('input');ins[ins.length-2]?.focus()}
     else nextEdge()}
   else if(mode!=='r'&&d.arr===pts[mode]&&pts[mode].length===2)nextEdge();
   recalc();
 }
-function nextEdge(){if(!refs.some(refOk))return;const nx=EDGES.find(m=>pts[m].length<2);if(nx&&(mode==='r'||pts[mode].length===2))setMode(nx)}
+function nextEdge(){if(!refs.some(refOk))return;const nx=E().find(m=>pts[m].length<2);if(nx&&(mode==='r'||pts[mode].length===2))setMode(nx)}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 window.addEventListener('resize',draw);
 
 const IN={w:'W',l:'L',h:'H'};
 function recalc(){
-  for(const k of EDGES){const c=edgeCm(k);if(c)$(IN[k]).value=fmt(c);
+  for(const k of E()){const c=edgeCm(k);if(c)$(IN[k]).value=fmt(c);
     $('v'+k).textContent=pts[k].length===2?(c?fmt(c)+' cm':'รออ้างอิง'):'–'}
   const n=refs.filter(refOk).length;$('vr').textContent=n?n+' เส้น':'–';
   draw();hint();result();
@@ -321,7 +382,7 @@ function result(){
   const c=$('ceil').checked,d=+$('div').value;
   const v=['W','L','H'].map(id=>{const n=num($(id).value);return n>0?(c?Math.ceil(n-1e-9):Math.round(n*10)/10):0});
   if(v.some(n=>!n)){$('kg').textContent='– kg';$('txt').textContent='ใส่ขนาดให้ครบ 3 ด้าน';return}
-  const k=(Math.round(v[0]*v[1]*v[2]/d*10)/10).toFixed(1);
+  const raw=v[0]*v[1]*v[2]/d,k=raw<1?(Math.round(raw*100)/100).toFixed(2):(Math.round(raw*10)/10).toFixed(1);
   $('kg').textContent=`≈ ${k} kg`;
   $('txt').textContent=`ขนาด ${v.join('×')} cm | น้ำหนักไดเมนชั่น ≈ ${k} kg`;
 }
@@ -403,15 +464,29 @@ async function runOcr(){
     console.debug('ocr words',JSON.stringify(words.map(w=>[w.n,Math.round(w.x),Math.round(w.y),Math.round(w.h)])));
     const tapes=detectTapes(words);
     if(!tapes.length){status('ไม่พบเลข cm ที่เรียงกันบนตลับเมตรในภาพนี้ กด "อ้างอิง" แล้วแตะเลข 2 จุดบนตลับเองได้',null,'no');return}
-    for(const g of tapes)refs.push({kind:'auto',p:[g.a,g.b],va:g.va,vb:g.vb,marks:g.pts});
+    for(const g of tapes.slice(0,2))refs.push({kind:'auto',p:[g.a,g.b],va:g.va,vb:g.vb});
     renderRefs();
     status(`พบตลับเมตร ${tapes.length} เส้น อ่านได้ `+tapes.map(g=>`${g.va}–${g.vb} cm`).join(', ')+' ตรวจว่าเลขถูก แล้วแตะปลายขอบกล่องได้เลย',null,'ok');
-    if(mode==='r'){const nx=EDGES.find(m=>pts[m].length<2);if(nx)setMode(nx)}
+    if(mode==='r'){const nx=E().find(m=>pts[m].length<2);if(nx)setMode(nx)}
     recalc();
   }catch(err){console.error(err);if(my===ocrRun)status('เครื่องนี้ใช้ระบบอ่านอัตโนมัติไม่ได้ ใช้วิธีแตะเลขบนตลับเมตรเองแทน',null,'no')}
 }
+window.dimApp={setCm(k,cm){$(IN[k]).value=fmt(cm);result()},flat:isFlat,edges:E};
 result();
 }
 </script>
+<div id="arUI" hidden>
+  <canvas id="arCv"></canvas>
+  <div class="arTop">
+    <div id="arHint">ส่องกล้องไปที่พื้นหรือโต๊ะ แล้วขยับมือถือช้าๆ</div>
+    <div class="arModes">
+      <button data-a="w"><span>กว้าง</span><b id="aw">–</b></button>
+      <button data-a="l"><span>ยาว</span><b id="al">–</b></button>
+      <button data-a="h"><span>สูง</span><b id="ah">–</b></button>
+    </div>
+  </div>
+  <div class="arBot"><button id="arUndo">ย้อน</button><button id="arAdd">＋ วางจุด</button><button id="arDone">เสร็จ</button></div>
+</div>
+<script src="ar.js"></script>
 </body>
 </html>
