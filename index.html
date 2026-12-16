@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>วัดไดเมนชั่นจากรูป</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ff5a1f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="วัดไดเมนชั่น">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f1,#17120d);--card:light-dark(#fff,#221a13);--ink:light-dark(#1d140b,#f6ede2);--mut:light-dark(#6d5d4c,#bba996);--kraft:#c8955b;--acc:#ff5a1f;--line:light-dark(#e8dccd,#3a2e22);--w:#ff5a1f;--l:#1e88e5;--h:#2e9d4e;--r:#e0b000}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Prompt,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--kraft);color:#1d140b;padding:18px 16px 16px}
+header h1{margin:0;font-size:30px;line-height:1.1;font-weight:700}
+header p{margin:4px 0 0;font-size:15px}
+main{max-width:720px;margin:0 auto;padding:12px 12px 40px;display:grid;gap:12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+h2{margin:0 0 8px;font-size:18px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.btn,select,input{font:inherit;font-size:16px}
+button,.btn{min-height:46px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:focus-visible,.btn:focus-within,select:focus-visible,input:focus-visible{outline:3px solid var(--l);outline-offset:2px}
+.btn input{position:absolute;width:1px;height:1px;opacity:0}
+.big{flex:1 1 140px}
+select,input[type=number]{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+select{max-width:100%}
+.small{font-size:14px;color:var(--mut)}
+#stage{position:relative;margin-top:10px;display:none}
+#cv{width:100%;display:block;border-radius:10px;touch-action:none;background:#000}
+#loupe{position:absolute;top:8px;left:8px;width:120px;height:120px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px #0008;display:none;pointer-events:none}
+#ocrS{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:15px;display:none}
+#ocrS.ok{border-color:var(--h)}#ocrS.no{border-color:var(--r)}
+#ocrBar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+#ocrBar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.modes button{padding:0 4px;flex-direction:column;gap:0;line-height:1.2;min-height:54px;font-size:15px}
+.modes button b{font-size:13px;font-weight:500;color:var(--mut)}
+.modes button.on{border-width:3px}
+.m-r.on{border-color:var(--r)}.m-w.on{border-color:var(--w)}.m-l.on{border-color:var(--l)}.m-h.on{border-color:var(--h)}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;vertical-align:middle;margin-right:4px}
+#hint{margin:8px 0 0;font-weight:500}
+#refs{display:grid;gap:6px;margin-top:8px}
+.ref{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:15px}
+.ref input{width:76px;min-height:40px;text-align:center}
+.ref button{min-height:40px;padding:0 10px;margin-left:auto}
+#vwrap{display:none;margin-top:10px}
+#vid{width:100%;border-radius:10px;background:#000;max-height:60vh}
+input[type=range]{width:100%;height:44px}
+.dims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dims label{display:grid;gap:2px;font-size:14px;color:var(--mut)}
+.dims input{width:100%;font-size:20px;font-weight:600;text-align:center}
+#out{margin-top:12px;background:var(--kraft);color:#1d140b;border-radius:12px;padding:14px}
+#txt{font-size:20px;font-weight:600;line-height:1.35;word-break:break-word}
+#kg{font-size:44px;font-weight:700;line-height:1.05}
+#copy{margin-top:10px;width:100%}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+ol{padding-left:20px;margin:6px 0}
+.chk{display:inline-flex;gap:6px;align-items:center}.chk input{width:22px;height:22px}
+</style>
+</head>
+<body>
+<header>
+  <h1>วัดไดเมนชั่นจากรูป</h1>
+  <p>วางตลับเมตรแนบกล่อง ถ่ายรูป ระบบอ่านเลข cm ให้เอง แล้วแตะขอบกล่องเพื่อวัด</p>
+</header>
+<main>
+<section>
+  <h2>1. ถ่ายรูปกล่องพร้อมตลับเมตร</h2>
+  <div class="row">
+    <label class="btn pri big">ถ่ายรูป<input id="fCam" type="file" accept="image/*" capture="environment"></label>
+    <label class="btn big">อัดวิดีโอ<input id="fVidCam" type="file" accept="video/*" capture="environment"></label>
+    <label class="btn big">เลือกจากเครื่อง<input id="fPick" type="file" accept="image/*,video/*"></label>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <label class="chk small"><input id="auto" type="checkbox" checked> อ่านเลข cm ในภาพอัตโนมัติ</label>
+  </div>
+  <div id="vwrap">
+    <video id="vid" playsinline muted preload="auto"></video>
+    <input id="seek" type="range" min="0" max="1000" value="0" aria-label="เลื่อนหาเฟรม">
+    <button id="useFrame" class="pri" style="width:100%">ใช้ภาพเฟรมนี้</button>
+  </div>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <canvas id="loupe" width="120" height="120"></canvas>
+  </div>
+  <div id="ocrS"><span id="ocrT"></span><div id="ocrBar"><i></i></div></div>
+  <div id="tools" style="display:none">
+    <div class="row" style="margin-top:10px">
+      <span class="small">อ้างอิงที่แตะเอง</span>
+      <select id="ref" aria-label="ชนิดอ้างอิง">
+        <option value="tape">ตลับเมตร/ไม้บรรทัด (แตะเลข 2 จุด)</option>
+        <option value="8.56">บัตรเครดิต/บัตรประชาชน ด้านยาว 8.56 cm</option>
+        <option value="5.4">บัตรเครดิต/บัตรประชาชน ด้านสั้น 5.4 cm</option>
+        <option value="29.7">กระดาษ A4 ด้านยาว 29.7 cm</option>
+        <option value="21">กระดาษ A4 ด้านสั้น 21 cm</option>
+      </select>
+    </div>
+    <div class="modes">
+      <button class="m-r" data-m="r"><span><span class="dot" style="background:var(--r)"></span>อ้างอิง</span><b id="vr">–</b></button>
+      <button class="m-w" data-m="w"><span><span class="dot" style="background:var(--w)"></span>กว้าง</span><b id="vw">–</b></button>
+      <button class="m-l" data-m="l"><span><span class="dot" style="background:var(--l)"></span>ยาว</span><b id="vl">–</b></button>
+      <button class="m-h" data-m="h"><span><span class="dot" style="background:var(--h)"></span>สูง</span><b id="vh">–</b></button>
+    </div>
+    <p id="hint"></p>
+    <div id="refs"></div>
+    <div class="row" style="margin-top:8px"><button id="clr">ล้างจุดในรูปนี้</button><button id="reocr">อ่านเลขในภาพอีกครั้ง</button></div>
+    <p class="small" style="margin:6px 0 0">ลากจุดเพื่อปรับให้ตรงขอบ แต่ละด้านจะใช้ตลับเมตรเส้นที่อยู่ใกล้และขนานกับด้านนั้นที่สุด</p>
+  </div>
+</section>
+
+<section>
+  <h2>2. ขนาด (cm) แก้ตัวเลขเองได้</h2>
+  <div class="dims">
+    <label>กว้าง<input id="W" type="number" inputmode="decimal" step="0.1" min="0"></label>
+    <label>ยาว<input id="L" type="number" inputmode="decimal" step="0.1" min="0"></label>
+    <label>สูง<input id="H" type="number" inputmode="decimal" step="0.1" min="0"></label>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <span class="small">หารด้วย</span>
+    <select id="div" aria-label="ตัวหาร"><option>6000</option><option>5000</option><option>4000</option></select>
+    <label class="chk small"><input id="ceil" type="checkbox" checked> ปัดขึ้นเป็น cm เต็ม</label>
+  </div>
+  <div id="out">
+    <div class="small" style="color:#3b2a18">น้ำหนักไดเมนชั่นโดยประมาณ</div>
+    <div id="kg">– kg</div>
+    <div id="txt">ใส่ขนาดให้ครบ 3 ด้าน</div>
+    <button id="copy" class="pri">คัดลอกข้อความ</button>
+  </div>
+</section>
+
+<section>
+  <details>
+    <summary>วิธีถ่ายให้แม่น และข้อจำกัด</summary>
+    <ol>
+      <li>ดึงตลับเมตรแนบไปตามขอบกล่องด้านที่จะวัด ให้ตัวเลข cm หันเข้ากล้องและเห็นชัดอย่างน้อย 4 ตัว</li>
+      <li>ถ่ายตรงๆ ตั้งฉากกับด้านนั้น มีแสงพอ ไม่เบลอ ยิ่งตัวเลขใหญ่ชัด ระบบยิ่งอ่านได้</li>
+      <li>ระบบอ่านเลขให้เองแล้วตั้งสเกล จากนั้นแตะ 2 จุดที่ปลายขอบกล่องแต่ละด้าน</li>
+      <li>ถ้าระบบอ่านไม่เจอหรืออ่านผิด กด "อ้างอิง" แล้วแตะที่ขีดเลข 2 จุดบนตลับ พิมพ์เลขที่จุดนั้น หรือแก้เลขในกล่องอ้างอิงได้เลย</li>
+      <li>ถ่ายด้านบนวัดกว้างกับยาว แล้วถ่ายด้านข้างวัดสูง ค่าที่วัดแล้วไม่หาย</li>
+    </ol>
+    <p class="small">การอ่านเลขทำในเครื่องของคุณ ครั้งแรกต้องโหลดข้อมูลประมาณ 12 MB และใช้เวลาราว 5–20 วินาทีต่อภาพ อ่านได้ดีเมื่อตัวเลขชัดและตั้งตรงหรือตะแคง 90° ถ้าตลับเมตรวางเอียงมากหรือภาพเบลอ อาจอ่านไม่ได้ ให้แตะเองแทน ด้วยตลับเมตรแนบขอบ ความคลาดเคลื่อนมักไม่เกิน 1–3% ส่วนบัตรหรือ A4 ราว 3–5% ควรตรวจตัวเลขก่อนใช้ทุกครั้ง</p>
+  </details>
+</section>
+</main>
+<script src="ocr/detect.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d'),lp=$('loupe'),lx=lp.getContext('2d');
+const COL={r:'#e0b000',w:'#ff5a1f',l:'#1e88e5',h:'#2e9d4e'};
+const NAME={w:'ความกว้างกล่อง',l:'ความยาวกล่อง',h:'ความสูงกล่อง'};
+const EDGES=['w','l','h'];
+let img=null,refs=[],pts={w:[],l:[],h:[]},mode='r',drag=null,ocrRun=0;
+try{$('auto').checked=localStorage.getItem('dimAuto')!=='0'}catch(e){}
+$('auto').addEventListener('change',()=>{try{localStorage.setItem('dimAuto',$('auto').checked?'1':'0')}catch(e){}});
+
+const dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
+const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+const fmt=n=>(Math.round(n*10)/10).toString();
+function refCm(r){return r.kind==='fixed'?r.cm:Math.abs((parseFloat(r.vb)||0)-(parseFloat(r.va)||0))}
+function refOk(r){return r.p.length===2&&refCm(r)>0&&dist(r.p[0],r.p[1])>2}
+function scaleFor(p){
+  // cm per px from the reference closest to (and most parallel with) this edge
+  const ok=refs.filter(refOk);if(!ok.length)return 0;
+  const m=mid(p[0],p[1]),L=dist(p[0],p[1])||1,ex=(p[1].x-p[0].x)/L,ey=(p[1].y-p[0].y)/L;
+  let best=null,bs=Infinity;
+  for(const r of ok){const d=dist(r.p[0],r.p[1]),rx=(r.p[1].x-r.p[0].x)/d,ry=(r.p[1].y-r.p[0].y)/d,
+    s=dist(m,mid(r.p[0],r.p[1]))*(1+2*(1-Math.abs(ex*rx+ey*ry)));if(s<bs){bs=s;best=r}}
+  return refCm(best)/dist(best.p[0],best.p[1]);
+}
+function edgeCm(k){const p=pts[k];if(p.length<2)return 0;const s=scaleFor(p);return s?dist(p[0],p[1])*s:0}
+
+function loadImage(src){
+  const im=new Image();
+  im.onload=()=>{img=im;
+    const k=Math.min(1,2000/Math.max(im.width,im.height));
+    cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
+    refs=[];pts={w:[],l:[],h:[]};setMode('r');
+    $('stage').style.display='block';$('tools').style.display='block';$('vwrap').style.display='none';
+    renderRefs();recalc();$('stage').scrollIntoView({behavior:'smooth',block:'start'});
+    if($('auto').checked)runOcr();else $('ocrS').style.display='none';
+  };
+  im.src=src;
+}
+function onFile(e){
+  const f=e.target.files[0];if(!f)return;
+  const url=URL.createObjectURL(f);
+  if(f.type.startsWith('video')){
+    const v=$('vid');v.src=url;$('vwrap').style.display='block';$('stage').style.display='none';$('tools').style.display='none';$('ocrS').style.display='none';
+    v.onloadedmetadata=()=>{v.currentTime=Math.min(0.1,v.duration||0)};
+    v.load();
+  } else loadImage(url);
+  e.target.value='';
+}
+['fCam','fVidCam','fPick'].forEach(id=>$(id).addEventListener('change',onFile));
+$('seek').addEventListener('input',e=>{const v=$('vid');if(v.duration)v.currentTime=v.duration*e.target.value/1000});
+$('useFrame').addEventListener('click',()=>{
+  const v=$('vid');if(!v.videoWidth)return;
+  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
+  c.getContext('2d').drawImage(v,0,0);loadImage(c.toDataURL('image/jpeg',0.92));
+});
+
+function setMode(m){mode=m;document.querySelectorAll('.modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));hint()}
+function hint(){
+  let t;
+  if(mode==='r')t=$('ref').value==='tape'?'แตะ 2 จุดที่ขีดตัวเลขบนตลับเมตร (ห่างกันยิ่งมากยิ่งแม่น) แล้วพิมพ์เลขที่จุดนั้นด้านล่าง':'แตะ 2 จุดที่ปลายขอบบัตร/กระดาษ';
+  else if(!refs.some(refOk))t='ยังไม่มีอ้างอิง: กด "อ้างอิง" แล้วแตะตลับเมตรหรือบัตรก่อน';
+  else t=`แตะ 2 จุดที่ปลายทั้งสองข้างของ${NAME[mode]}`;
+  $('hint').textContent=t;
+}
+document.querySelectorAll('.modes button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
+$('ref').addEventListener('change',()=>{setMode('r')});
+$('clr').addEventListener('click',()=>{refs=[];pts={w:[],l:[],h:[]};setMode('r');renderRefs();recalc()});
+$('reocr').addEventListener('click',()=>{if(img){refs=refs.filter(r=>r.kind!=='auto');renderRefs();runOcr()}});
+
+function renderRefs(){
+  $('refs').innerHTML=refs.map((r,i)=>{
+    const lab=r.kind==='auto'?'อ่านอัตโนมัติ':r.kind==='tape'?'ตลับเมตร':'อ้างอิง';
+    const body=r.kind==='fixed'?`<span>${r.cm} cm</span>`:
+      `<span>เลข</span><input type="number" inputmode="decimal" step="0.1" data-i="${i}" data-f="va" value="${r.va??''}" aria-label="เลขที่จุดแรก"><span>ถึง</span><input type="number" inputmode="decimal" step="0.1" data-i="${i}" data-f="vb" value="${r.vb??''}" aria-label="เลขที่จุดที่สอง"><span>cm</span>`;
+    return `<div class="ref"><b>${lab} ${i+1}</b>${body}<button data-del="${i}">ลบ</button></div>`}).join('');
+}
+$('refs').addEventListener('input',e=>{const t=e.target;if(t.dataset.f){refs[+t.dataset.i][t.dataset.f]=t.value;recalc()}});
+$('refs').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!=null){refs.splice(+d,1);renderRefs();recalc()}});
+
+function label(txt,m,u){cx.font=`600 ${18*u}px Prompt,sans-serif`;const tw=cx.measureText(txt).width;
+  cx.fillStyle='#000b';cx.fillRect(m.x-tw/2-6*u,m.y-28*u,tw+12*u,24*u);cx.fillStyle='#fff';cx.textAlign='center';cx.fillText(txt,m.x,m.y-10*u)}
+function line(p,col,u,dash){cx.strokeStyle=col;cx.lineWidth=4*u;cx.setLineDash(dash?[10*u,6*u]:[]);
+  if(p.length===2){cx.beginPath();cx.moveTo(p[0].x,p[0].y);cx.lineTo(p[1].x,p[1].y);cx.stroke()}cx.setLineDash([]);
+  for(const q of p){cx.beginPath();cx.arc(q.x,q.y,9*u,0,7);cx.fillStyle=col;cx.fill();cx.lineWidth=2.5*u;cx.strokeStyle='#fff';cx.stroke()}}
+function draw(){
+  if(!img)return;
+  cx.drawImage(img,0,0,cv.width,cv.height);
+  const u=cv.width/cv.getBoundingClientRect().width||1;
+  refs.forEach((r,i)=>{
+    if(r.marks){cx.strokeStyle='#e0b000';cx.lineWidth=2*u;for(const q of r.marks){cx.beginPath();cx.arc(q.x,q.y,14*u,0,7);cx.stroke()}}
+    line(r.p,COL.r,u,true);
+    if(r.p.length===2)label(r.kind==='fixed'?`${r.cm} cm`:`${r.va??'?'}→${r.vb??'?'} = ${fmt(refCm(r))} cm`,mid(r.p[0],r.p[1]),u);
+  });
+  for(const k of EDGES){const p=pts[k];if(!p.length)continue;line(p,COL[k],u);const c=edgeCm(k);if(c)label(fmt(c)+' cm',mid(p[0],p[1]),u)}
+}
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}}
+function loupe(p,e){
+  const r=cv.getBoundingClientRect(),src=40*cv.width/r.width;
+  lx.clearRect(0,0,120,120);lx.drawImage(cv,p.x-src/2,p.y-src/2,src,src,0,0,120,120);
+  lx.strokeStyle='#fff';lx.lineWidth=1;lx.beginPath();lx.moveTo(60,48);lx.lineTo(60,72);lx.moveTo(48,60);lx.lineTo(72,60);lx.stroke();
+  lp.style.display='block';
+  const left=(e.clientX-r.left)<r.width/2;lp.style.left=left?'auto':'8px';lp.style.right=left?'8px':'auto';
+}
+function allPts(){const a=[];refs.forEach(r=>r.p.forEach((q,i)=>a.push({arr:r.p,i})));EDGES.forEach(k=>pts[k].forEach((q,i)=>a.push({arr:pts[k],i})));return a}
+cv.addEventListener('pointerdown',e=>{
+  if(!img)return;e.preventDefault();cv.setPointerCapture(e.pointerId);
+  const p=pos(e),hit=30*cv.width/cv.getBoundingClientRect().width;
+  drag=allPts().find(o=>dist(o.arr[o.i],p)<hit)||null;
+  if(!drag){
+    if(mode==='r'){
+      let r=refs[refs.length-1];
+      if(!r||r.p.length>=2||r.kind==='auto'){const t=$('ref').value;
+        r=t==='tape'?{kind:'tape',p:[],va:'',vb:''}:{kind:'fixed',cm:parseFloat(t),p:[]};refs.push(r)}
+      r.p.push(p);drag={arr:r.p,i:r.p.length-1,newRef:r};
+    } else {if(pts[mode].length>=2)pts[mode]=[];pts[mode].push(p);drag={arr:pts[mode],i:pts[mode].length-1}}
+  }
+  draw();loupe(p,e);
+});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const p=pos(e);drag.arr[drag.i]=p;draw();loupe(p,e)});
+function up(){
+  if(!drag)return;const d=drag;drag=null;lp.style.display='none';
+  if(d.newRef&&d.newRef.p.length===2){renderRefs();
+    if(d.newRef.kind==='tape'){const ins=$('refs').querySelectorAll('input');ins[ins.length-2]?.focus()}
+    else nextEdge()}
+  else if(mode!=='r'&&d.arr===pts[mode]&&pts[mode].length===2)nextEdge();
+  recalc();
+}
+function nextEdge(){if(!refs.some(refOk))return;const nx=EDGES.find(m=>pts[m].length<2);if(nx&&(mode==='r'||pts[mode].length===2))setMode(nx)}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+window.addEventListener('resize',draw);
+
+const IN={w:'W',l:'L',h:'H'};
+function recalc(){
+  for(const k of EDGES){const c=edgeCm(k);if(c)$(IN[k]).value=fmt(c);
+    $('v'+k).textContent=pts[k].length===2?(c?fmt(c)+' cm':'รออ้างอิง'):'–'}
+  const n=refs.filter(refOk).length;$('vr').textContent=n?n+' เส้น':'–';
+  draw();hint();result();
+}
+function result(){
+  const c=$('ceil').checked,d=+$('div').value;
+  const v=['W','L','H'].map(id=>{const n=parseFloat($(id).value);return n>0?(c?Math.ceil(n-1e-9):Math.round(n*10)/10):0});
+  if(v.some(n=>!n)){$('kg').textContent='– kg';$('txt').textContent='ใส่ขนาดให้ครบ 3 ด้าน';return}
+  const k=(Math.round(v[0]*v[1]*v[2]/d*10)/10).toFixed(1);
+  $('kg').textContent=`≈ ${k} kg`;
+  $('txt').textContent=`ขนาด ${v.join('×')} cm | น้ำหนักไดเมนชั่น ≈ ${k} kg`;
+}
+['W','L','H'].forEach(id=>$(id).addEventListener('input',result));
+$('div').addEventListener('change',result);$('ceil').addEventListener('change',result);
+$('copy').addEventListener('click',async()=>{
+  const t=$('txt').textContent,b=$('copy');
+  try{await navigator.clipboard.writeText(t);b.textContent='คัดลอกแล้ว ✓'}
+  catch(e){const r=document.createRange();r.selectNodeContents($('txt'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='เลือกข้อความแล้ว กดคัดลอกเอง'}
+  setTimeout(()=>b.textContent='คัดลอกข้อความ',1800);
+});
+
+/* ---------- auto read of cm numbers ---------- */
+let workerP=null;
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load '+src));document.head.appendChild(s)})}
+function status(t,p,cls){const s=$('ocrS');s.style.display='block';s.className=cls||'';$('ocrT').textContent=t;$('ocrBar').style.display=p==null?'none':'block';if(p!=null)$('ocrBar').firstElementChild.style.width=Math.round(p*100)+'%'}
+let stage='';
+function getWorker(){
+  if(workerP)return workerP;
+  workerP=(async()=>{
+    status('กำลังโหลดระบบอ่านตัวเลข (ครั้งแรกประมาณ 12 MB)…',0.05);
+    await loadScript('ocr/tesseract.min.js');
+    const abs=p=>new URL(p,location.href).href;
+    // worker shim: serve the bundled language data to the OCR worker without network
+    const shim=`importScripts(${JSON.stringify(abs('ocr/eng.js'))});
+const _f=self.fetch;self.fetch=(u,o)=>{if(String(u).endsWith('eng.traineddata.gz')){const b=atob(self.ENG_B64),d=new Uint8Array(b.length);for(let i=0;i<b.length;i++)d[i]=b.charCodeAt(i);return Promise.resolve(new Response(d))}return _f(u,o)};
+importScripts(${JSON.stringify(abs('ocr/worker.min.js'))});`;
+    const w=await Tesseract.createWorker('eng',1,{
+      workerPath:URL.createObjectURL(new Blob([shim],{type:'application/javascript'})),workerBlobURL:false,
+      corePath:abs('ocr/core/'),langPath:'https://bundled.invalid/lang',cacheMethod:'none',gzip:true,
+      logger:m=>{if(m.status==='recognizing text')status(stage,m.progress);}
+    });
+    await w.setParameters({tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'11'});
+    return w;
+  })();
+  workerP.catch(()=>{workerP=null});
+  return workerP;
+}
+function rotated(src,deg){
+  const c=document.createElement('canvas'),W=src.width,H=src.height,q=c.getContext('2d');
+  if(deg===0){c.width=W;c.height=H;q.drawImage(src,0,0)}
+  else if(deg===90){c.width=H;c.height=W;q.translate(H,0);q.rotate(Math.PI/2);q.drawImage(src,0,0)}
+  else {c.width=H;c.height=W;q.translate(0,W);q.rotate(-Math.PI/2);q.drawImage(src,0,0)}
+  return c;
+}
+// a tape row often comes back as one long "word" (e.g. 101112): split it into numbers by the gaps between digits
+function splitNums(wd){
+  const s=(wd.symbols||[]).filter(y=>/^\d$/.test(y.text)).sort((a,b)=>a.bbox.x0-b.bbox.x0);
+  const hs=s.map(y=>y.bbox.y1-y.bbox.y0).sort((a,b)=>a-b),mh=hs[hs.length>>1]||10,out=[];let cur=[];
+  for(const y of s){const l=cur[cur.length-1];if(l&&y.bbox.x0-l.bbox.x1>mh*0.3){out.push(cur);cur=[]}cur.push(y)}
+  if(cur.length)out.push(cur);
+  return out.filter(g=>g.length<=3).map(g=>{const x0=Math.min(...g.map(y=>y.bbox.x0)),x1=Math.max(...g.map(y=>y.bbox.x1)),y0=Math.min(...g.map(y=>y.bbox.y0)),y1=Math.max(...g.map(y=>y.bbox.y1));
+    return{n:+g.map(y=>y.text).join(''),u:(x0+x1)/2,v:(y0+y1)/2,h:y1-y0}});
+}
+function gray(q,W,H){const d=q.getImageData(0,0,W,H),a=d.data;for(let i=0;i<a.length;i+=4){const g=0.2126*a[i]+0.7152*a[i+1]+0.0722*a[i+2];a[i]=a[i+1]=a[i+2]=g}q.putImageData(d,0,0)}
+function back(u,v,deg,W,H){return deg===0?{x:u,y:v}:deg===90?{x:v,y:H-u}:{x:W-v,y:u}}
+async function runOcr(){
+  const my=++ocrRun;
+  try{
+    const w=await getWorker();if(my!==ocrRun)return;
+    const base=document.createElement('canvas');base.width=cv.width;base.height=cv.height;const bx=base.getContext('2d');bx.drawImage(img,0,0,cv.width,cv.height);gray(bx,base.width,base.height);
+    const words=[];const turns=[0,90,270];
+    for(let t=0;t<turns.length;t++){
+      const deg=turns[t];stage=`กำลังอ่านตัวเลข cm ในภาพ (รอบ ${t+1}/3)…`;status(stage,0);
+      const res=await w.recognize(rotated(base,deg),{},{blocks:true});if(my!==ocrRun)return;
+      for(const b of res.data.blocks||[])for(const pa of b.paragraphs)for(const li of pa.lines)for(const wd of li.words)
+        for(const n of splitNums(wd)){const c=back(n.u,n.v,deg,base.width,base.height);words.push({n:n.n,x:c.x,y:c.y,h:n.h})}
+    }
+    console.debug('ocr words',JSON.stringify(words.map(w=>[w.n,Math.round(w.x),Math.round(w.y),Math.round(w.h)])));
+    const tapes=detectTapes(words);
+    if(!tapes.length){status('ไม่พบเลข cm ที่เรียงกันบนตลับเมตรในภาพนี้ กด "อ้างอิง" แล้วแตะเลข 2 จุดบนตลับเองได้',null,'no');return}
+    for(const g of tapes)refs.push({kind:'auto',p:[g.a,g.b],va:g.va,vb:g.vb,marks:g.pts});
+    renderRefs();
+    status(`พบตลับเมตร ${tapes.length} เส้น อ่านได้ `+tapes.map(g=>`${g.va}–${g.vb} cm`).join(', ')+' ตรวจว่าเลขถูก แล้วแตะปลายขอบกล่องได้เลย',null,'ok');
+    if(mode==='r'){const nx=EDGES.find(m=>pts[m].length<2);if(nx)setMode(nx)}
+    recalc();
+  }catch(err){console.error(err);if(my===ocrRun)status('เครื่องนี้ใช้ระบบอ่านอัตโนมัติไม่ได้ ใช้วิธีแตะเลขบนตลับเมตรเองแทน',null,'no')}
+}
+result();
+}
+</script>
+</body>
+</html>
