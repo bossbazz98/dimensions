@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#fbf7f1;--card:#fff;--ink:#1d140b;--mut:#6d5d4c;--kraft:#c8955b;--acc:#ff5a1f;--line:#e8dccd;--w:#ff5a1f;--l:#1e88e5;--h:#2e9d4e;--r:#e0b000}
-@media (prefers-color-scheme:dark){:root{--bg:#17120d;--card:#221a13;--ink:#f6ede2;--mut:#bba996;--line:#3a2e22}}
+:root{color-scheme:light dark;--bg:#fbf7f1;--card:#fff;--ink:#1d140b;--mut:#6d5d4c;--kraft:#c8955b;--acc:#ff5a1f;--line:#e8dccd;--w:#ff5a1f;--l:#1e88e5;--h:#2e9d4e;--r:#e0b000;--outbg:#fdf3e6}
+@media (prefers-color-scheme:dark){:root{--outbg:#2a2017;--bg:#17120d;--card:#221a13;--ink:#f6ede2;--mut:#bba996;--line:#3a2e22}}
 html{-webkit-text-size-adjust:100%}
 button,.btn,select,input,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 *{box-sizing:border-box;min-width:0}
@@ -61,7 +61,8 @@ input[type=range]{width:100%;height:44px}
 .dims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .dims label{display:grid;gap:2px;font-size:14px;color:var(--mut)}
 .dims input.num{width:100%;font-size:20px;font-weight:600;text-align:center}
-#out{margin-top:12px;background:var(--kraft);color:#1d140b;border-radius:12px;padding:14px}
+#out{margin-top:12px;background:var(--outbg);color:var(--ink);border:2px solid var(--kraft);border-radius:12px;padding:14px}
+#out .small{color:var(--mut)}
 #txt{font-size:20px;font-weight:600;line-height:1.35;word-break:break-word}
 #kg{font-size:44px;font-weight:700;line-height:1.05}
 #copy{margin-top:10px;width:100%}
@@ -137,7 +138,7 @@ ol{padding-left:20px;margin:6px 0}
     <label class="chk small"><input id="ceil" type="checkbox" checked> ปัดขึ้นเป็น cm เต็ม</label>
   </div>
   <div id="out">
-    <div class="small" style="color:#3b2a18">น้ำหนักไดเมนชั่นโดยประมาณ</div>
+    <div class="small">น้ำหนักไดเมนชั่นโดยประมาณ</div>
     <div id="kg">– kg</div>
     <div id="txt">ใส่ขนาดให้ครบ 3 ด้าน</div>
     <button id="copy" class="pri">คัดลอกข้อความ</button>
@@ -326,12 +327,19 @@ function result(){
 }
 ['W','L','H'].forEach(id=>$(id).addEventListener('input',result));
 $('div').addEventListener('change',result);$('ceil').addEventListener('change',result);
+function copySync(s){
+  const ta=document.createElement('textarea');ta.value=s;ta.setAttribute('readonly','');
+  ta.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
+  document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,s.length);
+  let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  ta.remove();return ok;
+}
 $('copy').addEventListener('click',async()=>{
   const t=$('txt').textContent,b=$('copy');
-  let ok=false;
-  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);ok=true}}catch(e){}
-  if(!ok)try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);ok=document.execCommand('copy');ta.remove()}catch(e){}
+  let ok=copySync(t);
+  if(!ok&&navigator.clipboard){try{await navigator.clipboard.writeText(t);ok=true}catch(e){}}
   if(ok)b.textContent='คัดลอกแล้ว ✓';
+  else if(navigator.share){try{await navigator.share({text:t});b.textContent='ส่งต่อแล้ว ✓'}catch(e){}}
   else{const r=document.createRange();r.selectNodeContents($('txt'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='เลือกข้อความแล้ว กดคัดลอกเอง'}
   setTimeout(()=>b.textContent='คัดลอกข้อความ',1800);
 });
